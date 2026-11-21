@@ -64,3 +64,11 @@ export function useSignInMethodsQuery() {
 
   return { signInMethods: data ?? [], refetch };
 }
+
+/** The Reader's private code for importing from their bookmarklet. */
+export function useImportLinkCodeQuery(): string | undefined {
+  const trpc = useTRPC();
+  const { data } = useQuery(trpc.user.importLinkCode.queryOptions());
+
+  return data;
+}

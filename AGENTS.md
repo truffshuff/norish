@@ -56,6 +56,13 @@ sections (never passing a finished prompt string — ADR-0016).
 - Definition of done: the `CONTRIBUTING.md` gates — `pnpm lint`, `pnpm typecheck`, `pnpm test:run`, `pnpm i18n:check`, `pnpm build` — plus tests for new functionality. User-visible workflows whose acceptance criteria depend on browser behavior also require passing E2E coverage and follow `docs/agents/feature-docs.md`.
 - Keep repo guidance concise; prefer practical conventions over long project narratives.
 
+## Fork maintenance
+
+- This fork's `main` mirrors `upstream/main`. Work from `personal/main`, which carries upstream plus the closed PRs #727 (step numbers), #728 (recipe cover photos), and #735 (bookmarklet and share target).
+- When asked to sync, fetch `origin` and `upstream`, fast-forward `main` to `upstream/main`, then merge `upstream/main` into `personal/main`, resolve conflicts, validate, and push both branches to `origin`.
+- Preserve the personal branch's merge history and features; never replace it with upstream or recreate it from a release tag. Keep the original PR and testing branches for reference.
+- Updating Git branches does not update a running instance. Build or deploy from `personal/main` when the user requests a runtime update.
+
 ## Agent skills
 
 ### Issue tracker
