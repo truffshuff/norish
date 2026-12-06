@@ -240,6 +240,20 @@ async function requestObject<T>({
   const result = await generateText({
     model: useVision ? visionModel : model,
     output: Output.object({ schema }),
+    // Local workaround: Ollama Gemma 4 structured output
+    // Thinking mode can cause JSON schema enforcement to fail.
+    ...(config.provider === "ollama" &&
+    /^gemma4(?=[:-]|$)/i.test(config.model) &&
+    [
+      "ingredient-resolution",
+      "ingredient-match",
+      "ingredient-plain-name",
+      "ingredient-spelling-check",
+      "ingredient-nutrition",
+      "ingredient-linking",
+    ].includes(promptName)
+      ? { reasoning: "none" as const }
+      : {}),
     instructions,
     temperature: config.temperature,
     maxOutputTokens: config.maxTokens,
