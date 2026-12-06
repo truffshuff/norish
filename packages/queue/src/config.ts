@@ -174,7 +174,7 @@ export const QUEUE_SETTINGS: Record<QueueName, QueueSettings> = {
     concurrency: 1,
     stalledInterval: 60_000,
     // A thousand foods, each within a 30 s budget, a few at a time, take well over an hour.
-    hangingThresholdMs: 4 * 60 * 60_000,
+    hangingThresholdMs: 48 * 60 * 60_000,
   },
   [QUEUE_NAMES.INGREDIENT_ICONS]: {
     // Drawing many foods' icons. A food's own failure is recorded on its step
