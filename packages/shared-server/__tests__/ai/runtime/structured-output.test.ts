@@ -183,6 +183,43 @@ describe("an endpoint that serves structured output", () => {
   });
 });
 
+describe("Ollama structured ingredient requests", () => {
+  it.each([
+    ["gemma4:latest", "ingredient-resolution", false],
+    ["gemma4:latest", "ingredient-match", false],
+    ["gemma4:latest", "ingredient-plain-name", false],
+    ["gemma4:latest", "ingredient-spelling-check", false],
+    ["gemma4:latest", "ingredient-nutrition", false],
+    ["Gemma4-custom", "ingredient-linking", false],
+    ["gemma4:latest", "auto-tagging", undefined],
+    ["gemma41:latest", "ingredient-nutrition", undefined],
+  ] as const)("sends %s for %s with think=%s", async (model, prompt, think) => {
+    const sent: Record<string, unknown>[] = [];
+    transport.stub = async (_url, init) => {
+      sent.push(JSON.parse(String(init?.body)));
+
+      return Response.json({
+        model,
+        created_at: "2026-01-01T00:00:00Z",
+        message: { role: "assistant", content: JSON.stringify({ tags: ["Italian"] }) },
+        done: true,
+        done_reason: "stop",
+      });
+    };
+    mockGetAIConfig.mockResolvedValue(aiConfig({ provider: "ollama", model }));
+
+    await expect(generateStructured({ prompt, schema })).resolves.toEqual({ tags: ["Italian"] });
+
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ model, format: { type: "object" } });
+    if (think === undefined) {
+      expect(sent[0]).not.toHaveProperty("think");
+    } else {
+      expect(sent[0]).toHaveProperty("think", think);
+    }
+  });
+});
+
 describe("Mistral, whose schema is only a hint unless asked to be strict", () => {
   it("is asked for a strict JSON schema (#646)", async () => {
     const sent: Record<string, unknown>[] = [];

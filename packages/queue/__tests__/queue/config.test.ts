@@ -7,6 +7,7 @@ import {
   QUEUE_SETTINGS,
   RECIPE_IMPORT_PROCESSING_TIMEOUT_MS,
 } from "@norish/queue/config";
+import { QUEUE_NAMES } from "@norish/queue/queue-names";
 
 describe("Queue config", () => {
   it("sets a max processing time for recipe import jobs", () => {
@@ -31,5 +32,12 @@ describe("Queue config", () => {
     for (const { hangingThresholdMs } of Object.values(QUEUE_SETTINGS)) {
       expect(hangingThresholdMs).toBeGreaterThan(0);
     }
+  });
+
+  it("allows catalogue cleanup to run for 48 hours before being marked hanging", () => {
+    expect(QUEUE_SETTINGS[QUEUE_NAMES.INGREDIENT_REVIEW]).toMatchObject({
+      hangingThresholdMs: 48 * 60 * 60_000,
+      stalledInterval: 60_000,
+    });
   });
 });
