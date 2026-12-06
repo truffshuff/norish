@@ -43,6 +43,16 @@ pnpm run dev
 `.env.local` needs `DATABASE_URL`, `VALKEY_URL`, `AUTH_URL` and `MASTER_KEY`. See
 [Server & runtime](../configuration/server-runtime.md).
 
+## Build an image from a fork
+
+Check out the branch or commit to test in a separate checkout. With Docker
+running and the repository's Node.js and pnpm versions installed, run
+`pnpm run docker:build` from the repo root. This builds the `norish:local`
+image and compiles the workspace code that the custom server loads at runtime.
+Use a separate test instance and confirm that an ingredient fill saves only
+valid, missing facts and that catalogue review progress updates in **Job
+queues**. Wait for active jobs to finish before replacing a live instance.
+
 ## Contributing
 
 See the commands, code style and pull request process in

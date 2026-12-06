@@ -38,6 +38,13 @@ AI_API_KEY: <your-api-key>
 The endpoint must support structured output (`response_format: json_schema`)
 or the JSON-mode fallback (`response_format: json_object`).
 
+### Gemma 4 on Ollama
+
+For Ollama models named `gemma4` or starting with `gemma4:` or `gemma4-`,
+Norish turns off thinking for structured ingredient resolution, matching,
+plain-name lookup, spelling checks, nutrition and linking. This keeps the
+schema-constrained response usable by those features.
+
 ## Recipe enrichment
 
 ### Automatic enrichment
@@ -82,7 +89,16 @@ keeps existing values.
 
 ![Fill gaps](/img/screenshots/admin-fill-gaps.png)
 
+Nutrition and conversion fills skip flagged ingredients and foods outside the
+listed catalogue. Before saving, Norish checks again that the food is eligible
+and that each fact is still missing. It drops nutrition with impossible
+calories or macronutrients, or a large calorie mismatch. Valid density and
+piece weight can still be saved from the same answer. Unknown facts stay empty.
+
 Track or cancel either run in [Job queues](./admin-settings.md#job-queues).
+The job monitor marks an active catalogue review job as **Hanging** after
+48 hours. This status reflects elapsed time. Check the job's progress to see
+whether it is still advancing.
 
 ### Tag strategy
 
