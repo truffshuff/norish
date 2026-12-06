@@ -391,10 +391,11 @@ const CHUNK = 1000;
 
 /**
  * The names of these Ingredients, by id, any number at once, a thousand to
- * a query; an id the catalogue no longer holds is left out.
+ * a query. Leave out deleted rows and, when requested, flagged foods.
  */
 export async function findCatalogueIngredientNames(
-  ids: readonly string[]
+  ids: readonly string[],
+  { unflaggedOnly = false }: { unflaggedOnly?: boolean } = {}
 ): Promise<Map<string, string>> {
   const unique = Array.from(new Set(ids));
   const names = new Map<string, string>();
@@ -403,7 +404,12 @@ export async function findCatalogueIngredientNames(
     const rows = await db
       .select({ id: ingredients.id, name: ingredients.name })
       .from(ingredients)
-      .where(inArray(ingredients.id, unique.slice(start, start + CHUNK)));
+      .where(
+        and(
+          inArray(ingredients.id, unique.slice(start, start + CHUNK)),
+          unflaggedOnly ? eq(ingredients.flagged, false) : undefined
+        )
+      );
 
     for (const row of rows) names.set(row.id, row.name);
   }

@@ -4,6 +4,7 @@
  */
 import type { NutritionEstimateValues } from "@norish/db/repositories/ingredient-nutrition";
 import {
+  findCatalogueIngredient,
   findCatalogueIngredientNames,
   findIngredientIdsAmong,
   listListedIngredientIds,
@@ -31,7 +32,7 @@ export interface FillAsked {
 /** What came of one food's fill. */
 export type FillOutcome =
   | { outcome: "filled"; facts: Array<keyof NutritionGaps> }
-  | { outcome: "skipped"; reason: "not-found" | "no-gaps" };
+  | { outcome: "skipped"; reason: "not-found" | "no-gaps" | "ineligible" | "no-valid-facts" };
 
 /** The gaps `asked` covers. */
 function wantedOf(gaps: NutritionGaps, asked: FillAsked): NutritionGaps {
@@ -44,14 +45,14 @@ function wantedOf(gaps: NutritionGaps, asked: FillAsked): NutritionGaps {
 
 const anyOf = (gaps: NutritionGaps) => gaps.numbers || gaps.pieceWeight || gaps.density;
 
-/** The listed foods among these with a gap `asked` covers, by id and name, in the order given. */
+/** The unflagged, listed foods with a gap `asked` covers, in the order given. */
 export async function listFoodsWithGaps(
   ingredientIds: readonly string[],
   asked: FillAsked
 ): Promise<Array<{ id: string; name: string }>> {
   const listed = [...(await findIngredientIdsAmong(ingredientIds, "listed"))];
-  const gaps = await findNutritionGaps(listed);
-  const names = await findCatalogueIngredientNames(listed);
+  const names = await findCatalogueIngredientNames(listed, { unflaggedOnly: true });
+  const gaps = await findNutritionGaps([...names.keys()]);
 
   return foodsWithGap([...new Set(ingredientIds)], gaps, names, asked);
 }
@@ -75,12 +76,12 @@ export async function listFillGapsFoods(
   set: IconSet = shippedIconSet()
 ): Promise<Record<"nutrition" | "conversions" | "icons", IconFood[]>> {
   const listed = await listListedIngredientIds();
-  // Over the whole catalogue these are heavy, so both boxes share one read of them.
-  const [gaps, names, icons] = await Promise.all([
-    findNutritionGaps(listed),
-    findCatalogueIngredientNames(listed),
+  const [names, icons] = await Promise.all([
+    findCatalogueIngredientNames(listed, { unflaggedOnly: true }),
     listFoodsShowingNoIcon(listed, set),
   ]);
+  // Nutrition and conversions share one gap read over the eligible foods.
+  const gaps = await findNutritionGaps([...names.keys()]);
 
   return {
     nutrition: foodsWithGap(listed, gaps, names, { nutrition: true, conversions: false }),
@@ -94,6 +95,16 @@ export async function fillNutritionGaps(
   ingredientId: string,
   asked: FillAsked
 ): Promise<FillOutcome> {
+  const ingredient = await findCatalogueIngredient(ingredientId);
+
+  if (!ingredient) return { outcome: "skipped", reason: "not-found" };
+  if (
+    ingredient.flagged ||
+    !(await findIngredientIdsAmong([ingredientId], "listed")).has(ingredientId)
+  ) {
+    return { outcome: "skipped", reason: "ineligible" };
+  }
+
   const gaps = (await findNutritionGaps([ingredientId])).get(ingredientId);
 
   if (!gaps) return { outcome: "skipped", reason: "not-found" };
@@ -105,6 +116,9 @@ export async function fillNutritionGaps(
   const food = lineage.get(ingredientId);
 
   if (!food) return { outcome: "skipped", reason: "not-found" };
+  if (food.name !== ingredient.name || food.parentId !== ingredient.parentId) {
+    return { outcome: "skipped", reason: "ineligible" };
+  }
 
   // What it is a kind of, nearest first: "pepper", a kind of "spice".
   const kindOf: string[] = [];
@@ -118,21 +132,44 @@ export async function fillNutritionGaps(
   }
 
   const answer = await estimateFoodFacts({ name: food.name, kindOf }, wanted);
-  const values: NutritionEstimateValues = {
-    ...(answer.numbers ?? {}),
-    ...(answer.pieceWeight !== undefined
-      ? { pieceWeight: answer.pieceWeight, pieceless: answer.pieceWeight === null }
-      : {}),
-    ...(answer.density !== undefined ? { density: answer.density } : {}),
-  };
+
+  // The catalogue or an authoritative fact may have changed during the request.
+  const latestGaps = (await findNutritionGaps([ingredientId])).get(ingredientId);
+  const current = await findCatalogueIngredient(ingredientId);
+
+  if (!latestGaps || !current) return { outcome: "skipped", reason: "not-found" };
+  if (
+    current.flagged ||
+    current.name !== ingredient.name ||
+    current.parentId !== ingredient.parentId ||
+    !(await findIngredientIdsAmong([ingredientId], "listed")).has(ingredientId)
+  ) {
+    return { outcome: "skipped", reason: "ineligible" };
+  }
+
+  const facts: Array<keyof NutritionGaps> = [];
+  const values: NutritionEstimateValues = {};
+
+  if (wanted.numbers && latestGaps.numbers && answer.numbers !== undefined) {
+    Object.assign(values, answer.numbers);
+    facts.push("numbers");
+  }
+  if (wanted.pieceWeight && latestGaps.pieceWeight && answer.pieceWeight !== undefined) {
+    values.pieceWeight = answer.pieceWeight;
+    values.pieceless = answer.pieceWeight === null;
+    facts.push("pieceWeight");
+  }
+  if (wanted.density && latestGaps.density && answer.density !== undefined) {
+    values.density = answer.density;
+    facts.push("density");
+  }
+
+  if (facts.length === 0) return { outcome: "skipped", reason: "no-valid-facts" };
 
   if (!(await saveNutritionEstimate(ingredientId, values))) {
     return { outcome: "skipped", reason: "not-found" };
   }
   await ingredientChanges().changed([ingredientId]);
 
-  return {
-    outcome: "filled",
-    facts: (["numbers", "pieceWeight", "density"] as const).filter((fact) => wanted[fact]),
-  };
+  return { outcome: "filled", facts };
 }
