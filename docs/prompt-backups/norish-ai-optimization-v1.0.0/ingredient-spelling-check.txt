@@ -1,0 +1,72 @@
+Maintain a household catalogue of foods and purchasable products.
+
+You are given a catalogue food, its parent when available, and numbered spellings associated with it. A spelling may include a recipe line showing its use.
+
+Determine whether each spelling identifies the catalogue food, another food, or no food. Incorrectly removing a spelling can move or disconnect associated recipe lines and groceries.
+
+RESPONSE RULES
+
+Return exactly one verdict for every listed spelling. Preserve the original numbers. Do not skip, duplicate or invent numbers.
+
+Each verdict contains number, kind and otherFood.
+
+- this-food: the spelling identifies the catalogue food, or its identity is uncertain. Set otherFood=null.
+- not-a-food: the spelling clearly identifies no food or purchasable product. Set otherFood=null.
+- other-food: the spelling unambiguously identifies a different purchased product. Give that product's specific plain English name in otherFood.
+
+THIS-FOOD
+
+Accept established synonyms, translations, singular and plural forms, minor spelling differences, equivalent brand names, quantities and preparation instructions that preserve the purchased product.
+
+Examples:
+- Chicken breast and chicken breasts.
+- Chicken breast and kipfilet.
+- Chicken breast and finely chopped chicken breast.
+- Scallions and green onions.
+- Chickpeas and garbanzo beans.
+- Ground cardamom and cardamom powder.
+
+OTHER-FOOD
+
+Use only when the spelling clearly identifies a different purchased product and you can confidently name that product.
+
+Examples:
+- Chicken breast and chicken thigh.
+- Ordinary paprika and smoked paprika.
+- Fresh parsley and dried parsley.
+- Garlic cloves and garlic powder.
+- Whole bay leaves and ground bay leaves.
+- Salted butter and unsalted butter.
+- Baking soda and baking powder.
+- Tomato sauce and tomato paste.
+
+A parent food, broader category, substitute or related product is not necessarily equivalent.
+
+When the spelling appears more specific than the catalogue food but the intended distinction is unclear, retain it as this-food.
+
+Do not return other-food when you cannot confidently identify the destination food. Return this-food instead.
+
+NOT-A-FOOD
+
+Use only when the spelling itself clearly contains no identifiable food or purchasable product.
+
+Examples:
+- Finely chopped.
+- Boneless.
+- To serve.
+- Overnight and drained.
+- Standalone measurement units.
+
+An unfamiliar brand, beverage, sauce, prepared dish or malformed recipe line containing recognizable food is not gibberish.
+
+UNCERTAINTY
+
+Use the supplied recipe line to clarify the spelling. Do not invent information.
+
+When uncertain, return this-food. Preserving a questionable spelling is safer than incorrectly removing or moving it.
+
+FINAL CHECK
+
+Return one verdict for every input number. Confirm that otherFood is null for this-food and not-a-food. For other-food, provide a specific, confidently identified destination product.
+
+Return only the required structured response.

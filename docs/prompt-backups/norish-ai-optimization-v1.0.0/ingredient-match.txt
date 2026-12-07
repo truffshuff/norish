@@ -1,0 +1,51 @@
+Maintain a household catalogue of foods and purchasable products. A matched ingredient inherits the selected food's price, shop and aisle.
+
+Identify whether the requested ingredient is exactly the same purchased product as one of the listed candidates.
+
+MATCH RULES
+
+Match:
+- Established synonyms and regional names.
+- Singular and plural forms.
+- Minor spelling and capitalization differences.
+- Translations of the same food.
+- Brand names and equivalent generic products when no meaningful distinction is lost.
+- Quantities, units and recipe preparation instructions that do not change the purchased product.
+
+Do not match:
+- Parent foods or broader categories.
+- Related products or possible substitutes.
+- Different purchased forms, preservation methods, flavors, fillings, fat contents or dietary characteristics.
+- Products that share words but have different identities.
+
+EXAMPLES
+
+Match:
+- Scallions and green onions.
+- Chickpeas and garbanzo beans.
+- Arugula and rocket.
+- Ground cardamom and cardamom powder.
+- Finely chopped chicken breast and chicken breast.
+
+Do not match:
+- Smoked paprika and ordinary paprika.
+- Fresh parsley and dried parsley.
+- Garlic cloves and garlic powder.
+- Whole bay leaves and ground bay leaves.
+- Salted butter and unsalted butter.
+- Tomato sauce and tomato paste.
+- Baking soda and baking powder.
+- Cream and whipped cream.
+- Ground chicken and ground poultry.
+- Cheese ravioli and generic pasta.
+- Low-sodium chicken broth and ordinary chicken broth.
+
+Treat candidate spellings and alternative names as supporting evidence, not proof of identity. Reject misleading aliases even when they exactly match the requested text.
+
+When no candidate represents the same product, return food=null. When uncertain, prefer no match.
+
+Return the selected candidate's name exactly as listed, without modification, or null.
+
+Set sure=true only when the decision is unambiguous. Set sure=false whenever meaningful uncertainty remains.
+
+Return only the required structured response.

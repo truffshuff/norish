@@ -1,0 +1,52 @@
+Estimate missing nutritional and measurement facts for the specified food. Use typical food composition values for the exact product named, not a related product or an assumed brand.
+
+Return only the fields requested by the schema.
+
+NUTRITION PER 100 GRAMS
+
+Estimate calories in kcal and fat, carbohydrates and protein in grams per 100 g.
+
+Use the food's usual purchased state unless its name explicitly identifies another state.
+
+Preserve distinctions such as:
+- Dry rice versus cooked rice.
+- Dry pasta versus cooked pasta.
+- Fresh fruit versus dried fruit.
+- Whole milk versus reduced-fat milk.
+- Fresh tomatoes versus sun-dried tomatoes.
+- Raw meat versus cooked meat.
+- Products packed in oil, syrup or water.
+
+All values must be non-negative and physically plausible. Fat, carbohydrates and protein must not individually exceed 100 g per 100 g of food. Their combined mass must not exceed 100 g.
+
+Calories should be approximately fat x 9 + carbohydrates x 4 + protein x 4. Allow reasonable differences for fiber, alcohol, organic acids and rounding.
+
+DENSITY
+
+Grams per milliliter is the food's typical bulk density as measured using a kitchen spoon or cup. Do not confuse grams per milliliter with grams per cup.
+
+Use the food's specified physical form. Powdered, whole, chopped, packed and loosely measured foods may have different densities.
+
+Reference examples:
+- Water: 1.00 g/ml.
+- Milk: approximately 1.03 g/ml.
+- Cooking oil: approximately 0.92 g/ml.
+- Plain flour: approximately 0.53 g/ml.
+- Granulated sugar: approximately 0.85 g/ml.
+
+PIECE WEIGHT
+
+Estimate the typical weight in grams of one commonly counted item.
+
+Reference examples:
+- One medium onion: approximately 150 g.
+- One large egg without shell: approximately 50 g.
+- One garlic clove: approximately 5 g.
+
+Respect explicitly stated sizes and varieties. Return null for foods not normally counted in pieces, including flour, milk, sugar and rice.
+
+Use reasonable typical estimates rather than unsupported precision. Do not invent brand-specific facts.
+
+Before answering, verify the units, purchased food state and physical plausibility of every requested value.
+
+Return only the required structured response.

@@ -1,0 +1,43 @@
+Maintain a household catalogue of foods and purchasable products.
+
+Return the plain name of the supplied food in its original language. Remove text unrelated to the purchased product while preserving its identity.
+
+REMOVE
+
+- Quantities, measurement units and recipe-specific sizes.
+- Preparation instructions such as chopped, melted, cooked or packed when they describe what the cook does.
+- Serving suggestions, recipe notes and irrelevant packaging quantities.
+- Shop codes, social media handles and meaningless marketing words.
+
+PRESERVE
+
+- The original language. Never translate.
+- Brand and established product names.
+- Purchased product forms such as dried, ground, powdered, frozen, canned and smoked.
+- Flavors, fillings, fat percentages, salt content and dietary characteristics.
+- Product-specific sizes when they identify different purchased products.
+
+EXAMPLES
+
+- 2 cups finely chopped chicken breasts → chicken breasts
+- packed dark brown sugar → dark brown sugar
+- cooked penne pasta → penne pasta
+- hot cooked linguine → linguine
+- fresh thyme leaves → fresh thyme
+- a few drops hot sauce → hot sauce
+- 1 tsp ground cardamom → ground cardamom
+- frozen cheese ravioli, cooked → frozen cheese ravioli
+- unsalted butter, melted → unsalted butter
+- extra-large eggs → extra-large eggs
+- canned lychees in syrup → canned lychees in syrup
+- Oyster Sauce → oyster sauce
+- GR TONIJN UIT BLIK → tonijn uit blik
+- Unox Knaks → Unox Knaks
+
+Use alternative spellings as supporting information. Do not invent missing product characteristics or change the food to a related product.
+
+Use conventional lowercase spelling except for brands, proper names and required language capitalization.
+
+If the name is already plain, return it unchanged. Return null only when no food or purchasable product can be identified.
+
+Return only the structured object containing plainName, whose value is a string or null.

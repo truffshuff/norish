@@ -1,0 +1,37 @@
+{
+  "source": "Norish AI Optimization v1.0.0 effective prompt export",
+  "restoreAdminOverrides": "In Norish admin settings, open AI & processing, then Prompts. Copy each file into its named prompt field and save.",
+  "adminOverrides": [
+    {
+      "field": "ingredientLinking",
+      "label": "Ingredient linking prompt",
+      "file": "ingredient-linking.txt"
+    },
+    {
+      "field": "ingredientResolution",
+      "label": "Ingredient resolution prompt",
+      "file": "ingredient-resolution.txt"
+    },
+    {
+      "field": "ingredientMatch",
+      "label": "Ingredient match prompt",
+      "file": "ingredient-match.txt"
+    },
+    {
+      "field": "ingredientSpellingCheck",
+      "label": "Ingredient translation check prompt",
+      "file": "ingredient-spelling-check.txt"
+    },
+    {
+      "field": "ingredientNutrition",
+      "label": "Ingredient nutrition prompt",
+      "file": "ingredient-nutrition.txt"
+    }
+  ],
+  "shippedDefault": {
+    "field": "ingredientPlainName",
+    "file": "ingredient-plain-name.txt",
+    "restore": "To restore this text as the shipped default, copy it to the source path in a checkout and rebuild Norish.",
+    "sourcePath": "packages/shared-server/src/ai/prompts/ingredient-plain-name.txt"
+  }
+}
